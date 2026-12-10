@@ -1,8 +1,10 @@
-name: Deploy static site to Pages
+name: Deploy static site to Pages (manual fallback)
+
+# Only the sync-from-store workflow publishes now, so two workflows can never
+# deploy to Pages at the same moment. This one stays as a manual fallback that
+# republishes the current release zip.
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
