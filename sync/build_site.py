@@ -556,8 +556,15 @@ def order_like_before(items):
         items = head + rest
     else:
         want = {norm_name(n): i for i, n in enumerate(BEST_NAMES)}
-        head = sorted([p for p in items if norm_name(p["name"]) in want],
-                      key=lambda p: want[norm_name(p["name"])])
+        seen = set()
+        head = []
+        for p in sorted([p for p in items if norm_name(p["name"]) in want],
+                        key=lambda p: want[norm_name(p["name"])]):
+            k = norm_name(p["name"])
+            if k in seen:
+                continue
+            seen.add(k)
+            head.append(p)
         if len(head) >= 6:
             picked = {p["sku"] for p in head[:8]}
             items = head[:8] + [p for p in items if p["sku"] not in picked]
