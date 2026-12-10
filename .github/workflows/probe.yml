@@ -1,0 +1,27 @@
+name: store-probe
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe hadayiqs.com from a runner
+        run: |
+          set +e
+          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'
+          for u in https://hadayiqs.com/ https://hadayiqs.com/sitemap.xml https://hadayiqs.com/sitemap-2.xml; do
+            code=$(curl -sS -m 40 -A "$UA" -o /tmp/o -w '%{http_code}' "$u" 2>/tmp/err)
+            echo "$u -> http=$code bytes=$(wc -c < /tmp/o) err=$(head -c 120 /tmp/err)"
+          done
+          echo "sitemap-2 loc count: $(grep -o '<loc>' /tmp/o | wc -l)"
+          P=$(grep -o '<loc>[^<]*' /tmp/o | sed 's/<loc>//' | grep -E '/p[0-9]+$' | head -1)
+          echo "sample product url: $P"
+          ENC=$(python3 -c "import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1], safe=':/'))" "$P")
+          pcode=$(curl -sS -m 40 -A "$UA" -o /tmp/p.html -w '%{http_code}' "$ENC" 2>/tmp/perr)
+          echo "product page -> http=$pcode bytes=$(wc -c < /tmp/p.html) err=$(head -c 120 /tmp/perr)"
+          echo "ld+json blocks: $(grep -o 'application/ld+json' /tmp/p.html | wc -l)"
+          echo "availability: $(grep -o '"availability": *"[^"]*"' /tmp/p.html | head -2 | tr '\n' ' ')"
+          echo "price: $(grep -o '"price": *"[0-9.]*"' /tmp/p.html | head -2 | tr '\n' ' ')"
+          echo "cloudflare markers: $(grep -o -i 'cf-error\|just a moment\|attention required' /tmp/p.html | head -1)"
