@@ -525,6 +525,17 @@ def norm_name(s):
     return re.sub(r"\s+", " ", s).strip()
 
 
+BEST_NAMES = [
+    "المرجيحة الجدارية المعلقة",
+    "لعبة جذابة كوخ ازرق مع زحليقتين مع مرجيحتين احدهما كرسي عائلي رائع",
+    "لعبة جماعية برج مع 2 زحليقة مع مرجيحة كرسي للعائله",
+    "ميزان شخصين",
+    "لعبة جماعية كبيرة الحجم",
+    "لعبة جماعية للاطفال مكونة من 2قبة واشكال ديكورية وسلم للصعود وعدد 2 مراجيح وزحليقة مفردة واخرى مزدوجة وزحليقة حلزونية",
+    "لعبة جماعية برج مع 3 زحليقة مع 2 مرجيحة",
+    "لعبة جماعية مكونة من قبة ديكورية وعدد 3 زحاليق متنوعة وعدد 3 مراجيح مزودة باشكال ديكورية"
+]
+
 def order_like_before(items):
     """Keep the page order stable: existing skus keep their place, new ones go last."""
     prev = []
@@ -543,6 +554,13 @@ def order_like_before(items):
         head = [p for s in best_ids for p in items if p["sku"] == s and s in known]
         rest = [p for p in items if p["sku"] not in set(best_ids)]
         items = head + rest
+    else:
+        want = {norm_name(n): i for i, n in enumerate(BEST_NAMES)}
+        head = sorted([p for p in items if norm_name(p["name"]) in want],
+                      key=lambda p: want[norm_name(p["name"])])
+        if len(head) >= 6:
+            picked = {p["sku"] for p in head[:8]}
+            items = head[:8] + [p for p in items if p["sku"] not in picked]
     return items
 
 
