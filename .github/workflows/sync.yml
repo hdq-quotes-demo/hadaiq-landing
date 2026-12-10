@@ -1,6 +1,8 @@
 name: sync-from-store
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       deploy:
@@ -56,7 +58,7 @@ jobs:
 
       - name: Deploy to Pages
         id: deploy1
-        if: inputs.deploy == true
+        if: inputs.deploy == true || github.event_name == 'push'
         continue-on-error: true
         uses: actions/deploy-pages@v4
 
