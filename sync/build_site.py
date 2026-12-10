@@ -846,10 +846,14 @@ for k, v in rep.items():
     html = html.replace(k, v)
 
 os.makedirs(os.path.join(OUT, "assets", "img"), exist_ok=True)
-if not os.path.exists(os.path.join(OUT, "assets", "logo.jpg")):
-    shutil.copy(os.path.join(HERE, "logo.jpg"), os.path.join(OUT, "assets", "logo.jpg"))
-if not os.path.exists(os.path.join(OUT, "assets", "hero.jpg")):
-    shutil.copy(os.path.join(HERE, "hero.jpg"), os.path.join(OUT, "assets", "hero.jpg"))
+for _name in ("logo.jpg", "hero.jpg"):
+    _dst = os.path.join(OUT, "assets", _name)
+    if os.path.exists(_dst):
+        continue
+    for _cand in (os.path.join(HERE, _name), os.path.join(HERE, "1-" + _name), os.path.join(HERE, "2-" + _name)):
+        if os.path.exists(_cand):
+            shutil.copy(_cand, _dst)
+            break
 open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(html)
 print("built", OUT, len(html), "bytes; cards:", len(best), "+", len(grid))
 print("cats:", counts)
