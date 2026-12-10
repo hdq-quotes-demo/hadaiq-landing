@@ -460,7 +460,10 @@ def parse_page(url):
                 if av:
                     in_stock = "InStock" in av and "OutOfStock" not in av
     cat = re.search(r'property="product:category"\s+content="([^"]*)"', html)
-    cat = cat.group(1).strip() if cat else None
+    raw_cat = cat.group(1).strip() if cat else ""
+    skip = {"تسوق الكل", "منتجات أقل سعرا", "عروض", "الكل", "تخفيضات", "وصل حديثاً"}
+    parts = [p.strip() for p in raw_cat.split(",") if p.strip() and p.strip() not in skip]
+    cat = parts[0] if parts else None
     if not name:
         m = re.search(r'<meta property="og:title" content="([^"]*)"', html)
         name = m.group(1).strip() if m else None
