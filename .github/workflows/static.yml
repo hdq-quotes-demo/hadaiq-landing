@@ -1,15 +1,19 @@
 name: Deploy static site to Pages
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 concurrency:
   group: pages
   cancel-in-progress: false
+
 jobs:
   deploy:
     environment:
@@ -19,12 +23,15 @@ jobs:
     steps:
       - name: Download site archive
         run: |
-          curl -sSL -o site.zip https://github.com/hdq-quotes-demo/hadaiq-landing/releases/download/v1.0.0/hadayiq-landing.zip
+          curl -sSL -o site.zip https://github.com/hdq-quotes-demo/hadaiq-landing/releases/latest/download/hadayiq-landing.zip
           unzip -q site.zip
           ls -la hadayiq-landing
+
       - uses: actions/configure-pages@v5
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: hadayiq-landing
+
       - id: deployment
         uses: actions/deploy-pages@v4
