@@ -503,6 +503,28 @@ def image_for(item):
         return ""
 
 
+
+def _load_map(name):
+    p = os.path.join(HERE, name)
+    if os.path.exists(p):
+        try:
+            return json.load(open(p, encoding="utf-8"))
+        except Exception:
+            return {}
+    return {}
+
+
+CAT_BY_SKU = _load_map("category-map.json")
+CAT_BY_NAME = _load_map("category-map-names.json")
+
+
+def norm_name(s):
+    s = re.sub(r"[\u064B-\u0652]", "", s or "")
+    for a, b in (("أ", "ا"), ("إ", "ا"), ("آ", "ا"), ("ى", "ي"), ("ة", "ه")):
+        s = s.replace(a, b)
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def order_like_before(items):
     """Keep the page order stable: existing skus keep their place, new ones go last."""
     prev = []
@@ -554,7 +576,8 @@ def scrape_products():
                 price_s = "{:,}".format(int(float(price))) + " ر.س"
             except Exception:
                 price_s = str(price) + " ر.س"
-        out.append({"sku": it["sku"], "cat": it["cat"], "name": it["name"],
+        cat = CAT_BY_SKU.get(it["sku"]) or CAT_BY_NAME.get(norm_name(it["name"])) or it["cat"]
+        out.append({"sku": it["sku"], "cat": cat, "name": it["name"],
                     "price": price_s, "oos": not it["in_stock"], "img": image_for(it)})
     out = order_like_before(out)
     oos = sum(1 for x in out if x["oos"])
