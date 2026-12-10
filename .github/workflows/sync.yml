@@ -55,5 +55,15 @@ jobs:
           path: site
 
       - name: Deploy to Pages
+        id: deploy1
         if: inputs.deploy == true
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before the one retry
+        if: steps.deploy1.outcome == 'failure'
+        run: sleep 25
+
+      - name: Retry the deploy once
+        if: steps.deploy1.outcome == 'failure'
         uses: actions/deploy-pages@v4
