@@ -9,6 +9,8 @@ on:
         description: "Deploy the rebuilt page to Pages (leave off for a dry run)"
         type: boolean
         default: false
+  schedule:
+    - cron: "0 */6 * * *"
 
 permissions:
   contents: read
@@ -58,7 +60,7 @@ jobs:
 
       - name: Deploy to Pages
         id: deploy1
-        if: inputs.deploy == true || github.event_name == 'push'
+        if: inputs.deploy == true || github.event_name == 'push' || github.event_name == 'schedule'
         continue-on-error: true
         uses: actions/deploy-pages@v4
 
