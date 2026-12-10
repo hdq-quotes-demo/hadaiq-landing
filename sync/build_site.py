@@ -398,7 +398,7 @@ var WA_NUMBER = "201009891335";
 """
 
 
-def get(url, binary=False, tries=5):
+def get(url, binary=False, tries=6):
     """Polite fetch: the store rate-limits bursts, so back off and retry."""
     last = None
     for attempt in range(tries):
@@ -412,7 +412,7 @@ def get(url, binary=False, tries=5):
             last = e
             code = getattr(e, "code", None)
             if code in (429, 503, 502, 504) or code is None:
-                time.sleep(3 * (attempt + 1))
+                time.sleep(6 * (attempt + 1))
                 continue
             raise
     raise last
@@ -530,9 +530,21 @@ def scrape_products():
     cap = int(os.environ.get("LIMIT", "0"))
     if cap:
         urls = urls[:cap]
-    with ThreadPoolExecutor(max_workers=1) as ex:
-        items = [r for r in ex.map(parse_page, urls) if r and r["name"]]
-    print("parsed:", len(items))
+    items = []
+    skipped = 0
+    for u in urls:
+        try:
+            r = parse_page(u)
+            if r and r["name"]:
+                items.append(r)
+            else:
+                skipped += 1
+        except Exception as e:  # noqa: BLE001
+            skipped += 1
+            print("skip", u[-40:], repr(e)[:120])
+        if skipped > len(urls) // 8:
+            sys.exit("ABORT: %d of %d pages failed, store looks rate-limited" % (skipped, len(urls)))
+    print("parsed:", len(items), "skipped:", skipped)
     out = []
     for it in items:
         price = it["price"]
